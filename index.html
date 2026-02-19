@@ -1,0 +1,1799 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Guia Oficial de Testes de Software (Manual Colorido)</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e8eeff;
+      --muted:#b7c3ff;
+      --accent:#7c5cff;
+      --accent2:#00d4ff;
+      --good:#27e29f;
+      --warn:#ffd166;
+      --bad:#ff4d6d;
+      --ink:#0a0f1f;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      --radius: 18px;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --shadow2: 0 10px 18px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(900px 600px at 85% 20%, rgba(0,212,255,.22), transparent 55%),
+        radial-gradient(900px 600px at 50% 100%, rgba(39,226,159,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg), #060916 60%, #040612);
+      color:var(--text);
+    }
+
+    /* Layout */
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+    header.hero{
+      padding:26px 18px 18px;
+      border-radius:var(--radius);
+      background: linear-gradient(135deg, rgba(124,92,255,.26), rgba(0,212,255,.14));
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.08);
+      position:relative;
+      overflow:hidden;
+    }
+    header.hero:before{
+      content:"";
+      position:absolute; inset:-120px -120px auto auto;
+      width:420px;height:420px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%);
+      filter: blur(2px);
+      transform: rotate(18deg);
+      pointer-events:none;
+    }
+    .kicker{
+      display:inline-flex;gap:10px;align-items:center;
+      padding:8px 12px;border-radius:999px;
+      background: rgba(17,26,51,.65);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:var(--shadow2);
+      font-weight:650;
+      color:var(--muted);
+      letter-spacing:.2px;
+      margin-bottom:10px;
+    }
+    .kicker .dot{width:10px;height:10px;border-radius:50%; background:linear-gradient(90deg,var(--accent),var(--accent2))}
+    h1{
+      margin:8px 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height:1.08;
+      letter-spacing:-.6px;
+    }
+    .subtitle{
+      margin:0 0 14px;
+      font-size: clamp(14px, 2vw, 18px);
+      color: rgba(232,238,255,.82);
+      max-width: 72ch;
+    }
+    .meta{
+      display:flex;flex-wrap:wrap;gap:10px;
+      margin-top:10px;
+    }
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:8px 12px;border-radius:999px;
+      background: rgba(15,23,48,.65);
+      border:1px solid rgba(255,255,255,.10);
+      color:rgba(232,238,255,.86);
+      font-weight:600;
+    }
+    .pill b{color:#fff}
+    .grid{
+      display:grid;grid-template-columns: 320px 1fr;
+      gap:18px;margin-top:18px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    /* Sidebar */
+    nav{
+      position:sticky;top:16px;
+      align-self:start;
+      padding:14px;
+      border-radius:var(--radius);
+      background: rgba(17,26,51,.62);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow:var(--shadow2);
+      backdrop-filter: blur(8px);
+    }
+    nav h2{
+      margin:0 0 10px;
+      font-size:14px;
+      color:rgba(232,238,255,.85);
+      letter-spacing:.3px;
+    }
+    .toc a{
+      display:block;
+      padding:10px 10px;
+      border-radius:14px;
+      color:rgba(232,238,255,.86);
+      text-decoration:none;
+      border:1px solid transparent;
+      margin:6px 0;
+      transition:.15s ease;
+      background: rgba(15,23,48,.35);
+    }
+    .toc a:hover{
+      border-color: rgba(124,92,255,.35);
+      background: rgba(124,92,255,.18);
+      transform: translateY(-1px);
+    }
+    .toc small{display:block;color:rgba(183,195,255,.75);font-weight:550}
+
+    /* Cards / Sections */
+    main{display:flex;flex-direction:column;gap:16px}
+    section.card{
+      padding:18px;
+      border-radius:var(--radius);
+      background: rgba(17,26,51,.58);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow:var(--shadow2);
+      backdrop-filter: blur(6px);
+      overflow:hidden;
+    }
+    section.card h2{
+      margin:0 0 12px;
+      font-size:22px;
+      letter-spacing:-.2px;
+    }
+    section.card h3{
+      margin:18px 0 10px;
+      font-size:18px;
+      color:#fff;
+    }
+    p{margin:10px 0;color:rgba(232,238,255,.88);line-height:1.55}
+    .muted{color:rgba(183,195,255,.82)}
+    .callout{
+      display:flex;gap:12px;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(15,23,48,.85), rgba(15,23,48,.45));
+    }
+    .callout .icon{
+      width:40px;height:40px;border-radius:14px;
+      display:grid;place-items:center;
+      background: rgba(124,92,255,.18);
+      border:1px solid rgba(124,92,255,.25);
+      flex:0 0 auto;
+    }
+    .callout.good .icon{background: rgba(39,226,159,.16); border-color: rgba(39,226,159,.28)}
+    .callout.warn .icon{background: rgba(255,209,102,.15); border-color: rgba(255,209,102,.28)}
+    .callout.bad .icon{background: rgba(255,77,109,.14); border-color: rgba(255,77,109,.28)}
+    .callout b{color:#fff}
+    .callout .txt{flex:1}
+    .kbd{
+      font-family:var(--mono);
+      font-size:.92em;
+      padding:2px 6px;border-radius:8px;
+      background: rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    code, pre{
+      font-family:var(--mono);
+      font-size: 0.94rem;
+      line-height:1.45;
+    }
+    pre{
+      margin:12px 0;
+      padding:14px 14px;
+      border-radius:16px;
+      background: rgba(7,10,22,.92);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:auto;
+      position:relative;
+    }
+    pre:before{
+      content:"";
+      position:absolute; inset:0 0 auto 0;
+      height:3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--good));
+      opacity:.9;
+    }
+    .tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .tag{
+      padding:6px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,48,.55);
+      color:rgba(232,238,255,.88);
+      font-weight:650;
+      font-size:13px;
+    }
+    .tag.good{border-color: rgba(39,226,159,.35); background: rgba(39,226,159,.12)}
+    .tag.warn{border-color: rgba(255,209,102,.35); background: rgba(255,209,102,.12)}
+    .tag.bad{border-color: rgba(255,77,109,.35); background: rgba(255,77,109,.12)}
+    .two{
+      display:grid;grid-template-columns:1fr 1fr; gap:14px;
+    }
+    @media (max-width: 980px){ .two{grid-template-columns:1fr} }
+    .mini{
+      padding:12px;border-radius:16px;
+      background: rgba(15,23,48,.55);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    details{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,23,48,.45);
+      border-radius:16px;
+      padding:10px 12px;
+      margin:10px 0;
+    }
+    summary{
+      cursor:pointer;
+      font-weight:750;
+      color:rgba(232,238,255,.92);
+    }
+    .hr{
+      height:1px;background: rgba(255,255,255,.10);
+      margin:16px 0;
+    }
+
+    /* Simple "diagram" blocks */
+    .diagram{
+      padding:12px;border-radius:16px;
+      background: rgba(7,10,22,.75);
+      border:1px dashed rgba(255,255,255,.16);
+      overflow:auto;
+    }
+    .diagram svg{max-width:100%;height:auto}
+    .legend{
+      display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;
+      color:rgba(183,195,255,.82);font-size:13px
+    }
+    .legend span{display:inline-flex;gap:6px;align-items:center}
+    .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+    .sw.u{background: rgba(124,92,255,.9)}
+    .sw.i{background: rgba(0,212,255,.85)}
+    .sw.e{background: rgba(255,209,102,.88)}
+    .sw.s{background: rgba(39,226,159,.88)}
+    footer{
+      margin-top:18px;
+      text-align:center;
+      color:rgba(183,195,255,.78);
+      font-size:13px;
+    }
+
+    /* Print */
+    @media print{
+      body{background:#fff;color:#000}
+      header.hero, nav, section.card{box-shadow:none;background:#fff;border:1px solid #ddd}
+      pre{background:#f6f6f6;color:#000}
+      a{color:#000}
+    }
+  
+    .quizbtn{
+      margin-top:8px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(135deg, rgba(124,92,255,.35), rgba(0,212,255,.18));
+      color: rgba(232,238,255,.95);
+      font-weight:800;
+      cursor:pointer;
+      transition: .15s ease;
+    }
+    .quizbtn:hover{ transform: translateY(-1px); border-color: rgba(0,212,255,.35); }
+    .quizans{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      background: rgba(7,10,22,.70);
+      border:1px solid rgba(39,226,159,.25);
+      color: rgba(232,238,255,.92);
+    }
+
+  
+    .prova .q{ font-weight: 850; margin: 4px 0 6px; }
+    .prova label{ display:inline-block; padding:6px 8px; border-radius:12px; margin:2px 0; border:1px solid rgba(255,255,255,.08); background: rgba(15,23,48,.35); }
+    .prova input{ margin-right:8px; }
+
+  
+    .prova li.wrong { border:1px solid rgba(255,77,109,.45); background: rgba(255,77,109,.08); padding:10px 10px; border-radius:16px; }
+    .prova li.correct { border:1px solid rgba(39,226,159,.35); background: rgba(39,226,159,.06); padding:10px 10px; border-radius:16px; }
+    .hintTag{ display:inline-flex; align-items:center; gap:8px; padding:8px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background: rgba(15,23,48,.55); margin:6px 8px 0 0; }
+
+  
+    /* ------------------------------ */
+    /* ✅ Layout Fix v7 (no horizontal scroll, centralizado) */
+    /* ------------------------------ */
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; }
+    .wrap { 
+        max-width: 1100px; 
+        margin-left: auto; 
+        margin-right: auto; 
+        padding-left: 16px; 
+        padding-right: 16px;
+    }
+    section.card {
+        width: 100%;
+    }
+    pre {
+        max-width: 100%;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+
+    /* ------------------------------ */
+    /* ✅ Acessibilidade + melhor uso horizontal (v8) */
+    /* ------------------------------ */
+
+    :root{
+      --sideMargin: 20px;
+      --contentFont: 1.06rem;      /* levemente maior */
+      --contentLine: 1.65;
+      --cardPad: 18px;
+    }
+
+    /* Usa quase toda a tela, com margens fixas */
+    .wrap{
+      max-width: none !important;
+      width: calc(100% - (var(--sideMargin) * 2)) !important;
+      margin-left: var(--sideMargin) !important;
+      margin-right: var(--sideMargin) !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    /* Nav “cola” na margem esquerda (sem folga extra) */
+    nav, .nav, .sidebar, .menu{
+      margin-left: 0 !important;
+    }
+
+    /* Se o layout usa um container principal com duas colunas */
+    .layout{
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Conteúdo mais “confortável” */
+    main, .content, .conteudo{
+      min-width: 0;
+    }
+
+    .card{
+      padding: var(--cardPad) !important;
+    }
+
+    /* Tipografia: aumenta um pouco e melhora leitura */
+    body{
+      font-size: var(--contentFont) !important;
+      line-height: var(--contentLine) !important;
+    }
+    h1{ font-size: 2.2rem !important; }
+    h2{ font-size: 1.55rem !important; }
+    h3{ font-size: 1.20rem !important; }
+
+    /* Código: mantém sem quebrar o layout, mas permite leitura */
+    pre{
+      font-size: 0.98rem !important;
+      line-height: 1.45 !important;
+      max-width: 100% !important;
+    }
+    code{ font-size: 0.98rem !important; }
+
+    /* Evita “estouro” por elementos grandes */
+    img, svg, table{
+      max-width: 100%;
+    }
+
+    /* Melhor toque em botões/quiz */
+    .quizbtn{
+      padding: 12px 14px !important;
+      font-size: 1.02rem !important;
+    }
+
+    /* Responsivo: em telas menores, vira uma coluna */
+    @media (max-width: 980px){
+      .wrap{
+        width: calc(100% - 24px) !important;
+        margin: 0 12px !important;
+      }
+      .layout{
+        grid-template-columns: 1fr !important;
+      }
+      nav, .nav, .sidebar, .menu{
+        position: relative !important;
+        width: auto !important;
+      }
+    }
+
+
+    /* ------------------------------ */
+    /* ✅ Toggle de Fonte (v9) */
+    /* ------------------------------ */
+    body.font-normal{
+      --contentFont: 1.06rem;
+      --cardPad: 18px;
+      --h1: 2.2rem;
+      --h2: 1.55rem;
+      --h3: 1.20rem;
+      --code: 0.98rem;
+    }
+    body.font-grande{
+      --contentFont: 1.18rem;
+      --cardPad: 20px;
+      --h1: 2.45rem;
+      --h2: 1.72rem;
+      --h3: 1.30rem;
+      --code: 1.05rem;
+    }
+    body.font-gigante{
+      --contentFont: 1.32rem;
+      --cardPad: 22px;
+      --h1: 2.75rem;
+      --h2: 1.95rem;
+      --h3: 1.45rem;
+      --code: 1.12rem;
+    }
+
+    /* aplica variáveis */
+    body{
+      font-size: var(--contentFont) !important;
+    }
+    h1{ font-size: var(--h1) !important; }
+    h2{ font-size: var(--h2) !important; }
+    h3{ font-size: var(--h3) !important; }
+    pre, code{ font-size: var(--code) !important; }
+    .card{ padding: var(--cardPad) !important; }
+
+</style>
+</head>
+<body class="font-normal">
+  <div class="wrap">
+    <header class="hero" id="topo">
+      <div class="kicker"><span class="dot"></span>Manual Teórico e Prático • Testes de Software • Passo a passo</div>
+      <h1>Guia Interativo de <span style="color:var(--accent2)">Testes de Software</span></h1>
+      <p class="subtitle">
+        Um manual bem prático, colorido e direto ao ponto. Começa do “bem básico” e vai aumentando o nível.
+        A ideia é você conseguir estudar, aplicar e não travar.
+      </p>
+      <div class="meta">
+        <div class="pill">🎯 Objetivo: <b>reduzir risco</b> e evitar sustos em produção</div>
+        <div class="pill">🧱 Começa: <b>Unitário</b> → sobe: <b>Integração</b> → final: <b>E2E</b></div>
+        <div class="pill">⚡ Foco: <b>exemplos</b>, checklists e exercícios</div>
+      </div>
+    
+      <div class="callout info" style="margin-top:12px">
+        <div class="icon">🧿</div>
+        <div class="txt">
+          <b>Acessibilidade (Fonte)</b>
+          <div class="muted" style="margin-top:6px">
+            Escolha um tamanho e o manual inteiro se ajusta sem quebrar o layout.
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px">
+            <button class="quizbtn" id="fontNormal" title="Fonte normal">Normal</button>
+            <button class="quizbtn" id="fontGrande" title="Fonte grande">Grande</button>
+            <button class="quizbtn" id="fontGigante" title="Fonte gigante">Gigante</button>
+            <span class="tag" style="margin-left:auto">Atalho: <span class="kbd">Alt</span> + <span class="kbd">1</span>/<span class="kbd">2</span>/<span class="kbd">3</span></span>
+          </div>
+        </div>
+      </div>
+
+    </header>
+
+    <div class="grid">
+      <nav aria-label="Tabela de Conteúdo">
+        <h2>📌 Navegação</h2>
+        <div class="toc">
+          <a href="#capa"><b>0) Capa + Como usar</b><small>Mapa rápido + metas</small></a>
+          <a href="#conceitos"><b>1) Conceitos-chave</b><small>Bug é regra, não exceção</small></a>
+          <a href="#piramide"><b>2) Pirâmide de testes</b><small>Mais unitários, menos E2E</small></a>
+          <a href="#anatomia"><b>3) Anatomia de um teste</b><small>Arrange → Act → Assert</small></a>
+          <a href="#asserts"><b>4) Assert (arma secreta)</b><small>Comparações e verificações</small></a>
+          <a href="#unitario"><b>5) Teste unitário</b><small>Função isolada</small></a>
+          <a href="#funcional"><b>6) Teste funcional</b><small>Visão do usuário</small></a>
+          <a href="#integracao-e2e"><b>7) Integração + Sistema/E2E</b><small>Fluxo completo</small></a>
+          <a href="#casos"><b>8) Como criar casos de teste</b><small>Pré-condição, passos, esperado</small></a>
+          <a href="#pratica"><b>9) Laboratório progressivo</b><small>Do básico ao “real”</small></a>
+          
+          <a href="#rodar-django"><b>9.5) Rodando testes no Django</b><small>manage.py test, marks, tips</small></a>
+          <a href="#organizacao"><b>9.6) Organização de pastas</b><small>onde colocar testes</small></a>
+          <a href="#quizzes"><b>9.7) Quizzes por capítulo</b><small>perguntas e respostas</small></a>
+
+          <a href="#checklists"><b>10) Checklists</b><small>O que testar sempre</small></a>
+          <a href="#glossario"><b>11) Glossário</b><small>Termos que caem em prova</small></a>
+
+          <a href="#simulado"><b>12) Simulado de prova</b><small>questões + gabarito</small></a>
+          <a href="#mini-projeto"><b>13) Mini Projeto (Loja Escolar)</b><small>rodar pytest, estrutura</small></a>
+          <a href="#hardcore"><b>14) Modo Hardcore</b><small>parametrize, mocks, service+repo</small></a>
+          <a href="#modo-prova"><b>15) Modo Prova (cronômetro + pontuação)</b><small>simulado com nota automática</small></a>
+          <a href="#simulado-django"><b>16) Simulado 2 — Django Tests</b><small>self.client, status, serializer</small></a>
+
+
+        </div>
+        <div class="hr"></div>
+        <p class="muted" style="margin:0">
+          Dica: <span class="kbd">Ctrl</span> + <span class="kbd">F</span> para procurar no manual.
+        </p>
+      </nav>
+
+      <main>
+
+        
+        <section class="card" id="capa">
+          <h2>0) Capa + Como usar este manual</h2>
+          <div class="callout good">
+            <div class="icon">📘</div>
+            <div class="txt">
+              <b>Como estudar com eficiência:</b>
+              <div class="muted" style="margin-top:6px">
+                <ol style="margin:6px 0 0 18px">
+                  <li>Leia o capítulo e faça o <b>quiz</b> (sem olhar).</li>
+                  <li>Copie os exemplos e rode localmente (mesmo que seja “bobinho”).</li>
+                  <li>Quando surgir bug real, crie um teste que <b>reproduz</b> o bug antes de corrigir.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Mapa rápido (o caminho do ninja 🥷)</h3>
+              <ol>
+                <li><b>Conceitos</b> → por que testar</li>
+                <li><b>Pirâmide</b> → onde investir tempo</li>
+                <li><b>AAA + Asserts</b> → como escrever testes</li>
+                <li><b>Unitário</b> → dominar o básico</li>
+                <li><b>Funcional</b> → comportamento do sistema</li>
+                <li><b>Integração/E2E</b> → fluxos críticos</li>
+              </ol>
+            </div>
+
+            <div class="mini">
+              <h3>Metas (pra você saber que “aprendeu”)</h3>
+              <ul>
+                <li>Escrever testes no padrão <b>Arrange → Act → Assert</b></li>
+                <li>Usar asserts certos (<b>assertIn</b>, <b>assertRaises</b>, etc.)</li>
+                <li>Criar casos de teste com: <b>pré-condição</b>, <b>passos</b>, <b>dado</b>, <b>resultado</b></li>
+                <li>Rodar <b>python manage.py test</b> e entender o resultado</li>
+              </ul>
+            </div>
+          </div>
+
+          <details>
+            <summary>Como imprimir bonito (PDF/folha)</summary>
+            <p class="muted">Use <span class="kbd">Ctrl</span> + <span class="kbd">P</span> e ative “imprimir plano de fundo” se quiser manter as cores.</p>
+          </details>
+        </section>
+
+
+        <section class="card" id="conceitos">
+          <h2>1) Conceitos-chave (do jeito certo)</h2>
+
+          <div class="callout warn">
+            <div class="icon">⚠️</div>
+            <div class="txt">
+              <b>Verdade dolorosa:</b> software quase sempre tem erro. Bug não é exceção — é a regra.
+              <div class="muted" style="margin-top:6px">
+                Testar não é “procurar erro”, é <b>reduzir risco</b> e aumentar confiança.
+              </div>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Funciona no meu PC ✨</h3>
+              <p class="muted">Quer dizer: “eu testei em 1 ambiente com 1 cenário e deu certo”.</p>
+              <div class="tagrow">
+                <span class="tag bad">risco alto</span>
+                <span class="tag warn">pouca cobertura</span>
+              </div>
+            </div>
+            <div class="mini">
+              <h3>Funciona para o usuário ✅</h3>
+              <p class="muted">Quer dizer: “o sistema aguentou entradas e caminhos reais”.</p>
+              <div class="tagrow">
+                <span class="tag good">confiança</span>
+                <span class="tag good">qualidade</span>
+              </div>
+            </div>
+          </div>
+
+          <details>
+            <summary>Teste ≠ Debug (importante pra prova)</summary>
+            <p><b>Teste</b> detecta que existe um erro (ou que um comportamento não bate). Você não precisa saber onde está o erro.</p>
+            <p><b>Debug</b> é investigar o código pra achar a causa do erro e corrigir.</p>
+          </details>
+
+          <div class="callout good">
+            <div class="icon">💸</div>
+            <div class="txt">
+              <b>Regra do bolso:</b> quanto mais tarde você descobre um bug, mais caro ele fica.
+              <div class="muted" style="margin-top:6px">
+                Durante o desenvolvimento: barato • Após entrega: caro • Em produção: pode virar incêndio.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="piramide">
+          <h2>2) Pirâmide de testes (onde investir energia)</h2>
+          <p class="muted">
+            A lógica é simples: <b>muitos testes unitários</b>, <b>alguns de integração</b> e <b>poucos E2E</b>.
+            Quanto mais perto do topo, mais lento e caro.
+          </p>
+
+          <div class="diagram" aria-label="Pirâmide de testes">
+            <svg viewBox="0 0 900 360" role="img" aria-label="Pirâmide de testes: Unidade, Integração, Sistema/E2E">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="rgba(124,92,255,0.95)"/>
+                  <stop offset="1" stop-color="rgba(0,212,255,0.85)"/>
+                </linearGradient>
+              </defs>
+
+              <!-- base -->
+              <polygon points="110,320 790,320 700,240 200,240" fill="rgba(124,92,255,0.85)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+              <text x="450" y="292" text-anchor="middle" font-size="26" fill="#fff" font-family="system-ui" font-weight="800">UNIDADE</text>
+              <text x="450" y="317" text-anchor="middle" font-size="14" fill="rgba(255,255,255,.86)" font-family="system-ui">rápido • barato • isolado</text>
+
+              <!-- middle -->
+              <polygon points="200,240 700,240 630,170 270,170" fill="rgba(0,212,255,0.75)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+              <text x="450" y="210" text-anchor="middle" font-size="24" fill="#081021" font-family="system-ui" font-weight="900">INTEGRAÇÃO</text>
+              <text x="450" y="232" text-anchor="middle" font-size="13" fill="rgba(8,16,33,.92)" font-family="system-ui">módulos juntos • DB/serviços</text>
+
+              <!-- top -->
+              <polygon points="270,170 630,170 560,110 340,110" fill="rgba(255,209,102,0.9)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+              <text x="450" y="142" text-anchor="middle" font-size="22" fill="#1b1200" font-family="system-ui" font-weight="900">SISTEMA / E2E</text>
+              <text x="450" y="162" text-anchor="middle" font-size="13" fill="rgba(27,18,0,.9)" font-family="system-ui">fluxo completo • mais lento</text>
+
+              <!-- arrows -->
+              <path d="M835 300 C 860 250, 860 210, 835 155" fill="none" stroke="rgba(39,226,159,.85)" stroke-width="6" stroke-linecap="round"/>
+              <polygon points="830,148 860,158 836,175" fill="rgba(39,226,159,.85)"/>
+              <text x="805" y="300" text-anchor="end" font-size="14" fill="rgba(183,195,255,.9)" font-family="system-ui">custo/tempo ↑</text>
+
+              <path d="M65 155 C 40 210, 40 250, 65 300" fill="none" stroke="rgba(255,77,109,.78)" stroke-width="6" stroke-linecap="round"/>
+              <polygon points="70,308 40,298 64,281" fill="rgba(255,77,109,.78)"/>
+              <text x="92" y="160" text-anchor="start" font-size="14" fill="rgba(183,195,255,.9)" font-family="system-ui">quantidade ↑</text>
+            </svg>
+
+            <div class="legend">
+              <span><i class="sw u"></i> Unidade</span>
+              <span><i class="sw i"></i> Integração</span>
+              <span><i class="sw e"></i> Sistema/E2E</span>
+              <span><i class="sw s"></i> Setas (tempo/custo)</span>
+            </div>
+          </div>
+
+          <details>
+            <summary>Como decidir o “mix” de testes?</summary>
+            <p class="muted"><b>Regra prática:</b></p>
+            <ul>
+              <li><b>Unitários</b>: regras de negócio, validações, funções de cálculo, utilitários.</li>
+              <li><b>Integração</b>: camadas conversando (ex.: API + DB), serialização, permissões reais.</li>
+              <li><b>E2E</b>: 2–5 fluxos críticos (ex.: login, compra/pagamento, cadastro com validações).</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="card" id="anatomia">
+          <h2>3) Anatomia de um teste (padrão de ouro)</h2>
+          <p class="muted">O jeito mais simples de nunca se perder é decorar este trio:</p>
+
+          <div class="diagram" aria-label="AAA Arrange Act Assert">
+            <svg viewBox="0 0 980 220" role="img" aria-label="Diagrama Arrange Act Assert">
+              <rect x="30" y="40" width="280" height="140" rx="18" fill="rgba(124,92,255,.25)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+              <text x="170" y="92" text-anchor="middle" font-size="26" fill="#fff" font-family="system-ui" font-weight="900">ARRANGE</text>
+              <text x="170" y="120" text-anchor="middle" font-size="14" fill="rgba(232,238,255,.82)" font-family="system-ui">preparar o cenário</text>
+              <text x="170" y="146" text-anchor="middle" font-size="14" fill="rgba(232,238,255,.82)" font-family="system-ui">dados, mocks, setup</text>
+
+              <rect x="350" y="40" width="280" height="140" rx="18" fill="rgba(0,212,255,.22)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+              <text x="490" y="92" text-anchor="middle" font-size="26" fill="#fff" font-family="system-ui" font-weight="950">ACT</text>
+              <text x="490" y="120" text-anchor="middle" font-size="14" fill="rgba(232,238,255,.82)" font-family="system-ui">executar a ação</text>
+              <text x="490" y="146" text-anchor="middle" font-size="14" fill="rgba(232,238,255,.82)" font-family="system-ui">chamar função / endpoint</text>
+
+              <rect x="670" y="40" width="280" height="140" rx="18" fill="rgba(39,226,159,.18)" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+              <text x="810" y="92" text-anchor="middle" font-size="26" fill="#fff" font-family="system-ui" font-weight="900">ASSERT</text>
+              <text x="810" y="120" text-anchor="middle" font-size="14" fill="rgba(232,238,255,.82)" font-family="system-ui">conferir resultado</text>
+              <text x="810" y="146" text-anchor="middle" font-size="14" fill="rgba(232,238,255,.82)" font-family="system-ui">esperado vs. obtido</text>
+
+              <path d="M310 110 L 350 110" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="348,110 336,102 336,118" fill="rgba(255,255,255,.45)"/>
+              <path d="M630 110 L 670 110" stroke="rgba(255,255,255,.35)" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="668,110 656,102 656,118" fill="rgba(255,255,255,.45)"/>
+            </svg>
+          </div>
+
+          <h3>Um teste BOM tem:</h3>
+          <div class="tagrow">
+            <span class="tag good">nome claro</span>
+            <span class="tag good">dado definido</span>
+            <span class="tag good">resultado observável</span>
+            <span class="tag warn">sem “achismo”</span>
+            <span class="tag warn">um comportamento por teste</span>
+          </div>
+
+          <details>
+            <summary>Nomes que ajudam (padrão)</summary>
+            <p class="muted">Use nomes no estilo:</p>
+            <pre><code>def test_aplicar_desconto_quando_percentual_valido_entao_reduz_preco(self):
+    ...</code></pre>
+            <p class="muted">É longo? É. Mas sua cabeça agradece depois.</p>
+          </details>
+        </section>
+
+        <section class="card" id="asserts">
+          <h2>4) Assert: o “martelo” do teste</h2>
+          <p class="muted">
+            Assert é a parte que diz: <b>“eu espero isso”</b>.
+            Se não for isso, o teste falha (e ainda bem!).
+          </p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Os asserts mais usados</h3>
+              <ul>
+                <li><b>assertEqual(a, b)</b> → compara igualdade</li>
+                <li><b>assertNotEqual(a, b)</b> → garante diferença</li>
+                <li><b>assertTrue(expr)</b> / <b>assertFalse(expr)</b></li>
+                <li><b>assertIn(item, container)</b> / <b>assertNotIn</b></li>
+                <li><b>assertIsNone(x)</b> / <b>assertIsNotNone</b></li>
+                <li><b>assertRaises(Erro)</b> → erro esperado</li>
+                <li><b>assertGreater</b> / <b>assertLess</b> → limites</li>
+              </ul>
+            </div>
+            <div class="mini">
+              <h3>Mini-exemplos (bem didáticos)</h3>
+              <pre><code># Igualdade
+self.assertEqual(2 + 2, 4)
+
+# Verdadeiro/Falso
+self.assertTrue(10 &gt; 3)
+self.assertFalse("a" == "b")
+
+# Está dentro
+self.assertIn("access", resposta_json)
+
+# Erro esperado
+with self.assertRaises(ValueError):
+    aplicar_desconto(150)</code></pre>
+            </div>
+          </div>
+
+          <div class="callout good">
+            <div class="icon">🧠</div>
+            <div class="txt">
+              <b>Truque de ouro:</b> sempre que possível, valide também <b>a mensagem</b> ou o <b>campo do erro</b>.
+              Assim você sabe que falhou “do jeito certo”.
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="unitario">
+          <h2>5) Teste Unitário (o básico que domina o mundo)</h2>
+          <p class="muted">
+            Teste unitário valida a <b>menor parte</b> do código, normalmente uma função/método isolado.
+            É rápido e não depende de tela, navegador, etc.
+          </p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>O que é / o que não é</h3>
+              <p><b>É:</b> “Essa função faz exatamente o que deveria?”</p>
+              <p><b>Não é:</b> testar navegação, tela, UX ou fluxo completo.</p>
+            </div>
+            <div class="mini">
+              <h3>Candidatos clássicos</h3>
+              <ul>
+                <li>Funções utilitárias (<span class="kbd">utils</span>)</li>
+                <li>Métodos em models</li>
+                <li>Validações customizadas</li>
+                <li>Cálculos (preço, desconto, total…)</li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>Exemplo 1 — “nível bem básico” (math)</h3>
+          <pre><code># arquivo: calc.py
+def somar(a, b):
+    return a + b</code></pre>
+
+          <pre><code># arquivo: test_calc.py (pytest) - ideia
+def test_somar_quando_2_e_2_entao_4():
+    assert somar(2, 2) == 4
+
+def test_somar_quando_0_e_5_entao_5():
+    assert somar(0, 5) == 5</code></pre>
+
+          <details>
+            <summary>Por que começar com coisa “boba” ajuda muito?</summary>
+            <p>
+              Porque você está treinando o cérebro no formato: <b>dado → ação → resultado</b>.
+              Depois você só troca “somar” por “serializar produto” e a vida segue.
+            </p>
+          </details>
+
+          <h3>Exemplo 2 — “preço com desconto” (com falha controlada)</h3>
+          <pre><code>def preco_com_desconto(preco, desconto):
+    # desconto em %
+    if desconto &lt; 0 or desconto &gt; 100:
+        raise ValueError("desconto inválido")
+    return preco - (preco * desconto / 100)</code></pre>
+
+          <pre><code>import pytest
+
+def test_desconto_valido_reduz_preco():
+    assert preco_com_desconto(100, 10) == 90
+
+def test_desconto_invalido_dispara_erro():
+    with pytest.raises(ValueError):
+        preco_com_desconto(100, 150)</code></pre>
+
+          <div class="callout warn">
+            <div class="icon">🧯</div>
+            <div class="txt">
+              <b>Ideia-chave:</b> teste não é “evitar falha”. É garantir que a falha aconteça de forma <b>controlada</b>.
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="funcional">
+          <h2>6) Teste Funcional (visão do usuário, sem abrir navegador)</h2>
+          <p class="muted">
+            Teste funcional verifica o comportamento externo do sistema: rotas, views, formulários, permissões e respostas HTTP.
+            Ele não liga “como foi feito”, só liga “o que acontece”.
+          </p>
+
+          <div class="callout good">
+            <div class="icon">🧑‍💻</div>
+            <div class="txt">
+              Em frameworks como <b>Django</b>, é comum usar o <b>cliente de teste</b> (<span class="kbd">self.client</span>) para simular requisições
+              <b>GET</b> e <b>POST</b> sem navegador real.
+            </div>
+          </div>
+
+          <h3>Exemplo — acesso sem login deve redirecionar</h3>
+          <pre><code>from django.test import TestCase
+from django.contrib.auth.models import User
+
+class AcessoProdutosTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="aluno", password="123")
+
+    def test_redireciona_sem_login(self):
+        response = self.client.get("/produtos/")
+        self.assertEqual(response.status_code, 302)  # redirect</code></pre>
+
+          <details>
+            <summary>Unitário vs Funcional (em 2 linhas)</summary>
+            <p><b>Unitário:</b> garante lógica isolada (rápido).</p>
+            <p><b>Funcional:</b> garante comportamento do sistema (mais realista).</p>
+          </details>
+        </section>
+
+        <section class="card" id="integracao-e2e">
+          <h2>7) Integração + Sistema/E2E (quando o bicho pega)</h2>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Integração</h3>
+              <p class="muted">Testa múltiplos componentes juntos.</p>
+              <ul>
+                <li>API + Banco</li>
+                <li>Serializer + validação + model</li>
+                <li>Permissões + autenticação</li>
+              </ul>
+            </div>
+            <div class="mini">
+              <h3>Sistema / E2E</h3>
+              <p class="muted">Testa fluxo completo (do início ao fim).</p>
+              <ul>
+                <li>Login → criar algo → listar</li>
+                <li>Comprar → pagar → confirmar</li>
+                <li>Cadastro → login → token</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="icon">🐢</div>
+            <div class="txt">
+              <b>Realismo tem custo:</b> testes mais altos na pirâmide são mais lentos e frágeis.
+              Por isso: poucos, bem escolhidos.
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="casos">
+          <h2>8) Como criar casos de teste (o “mapa da mina”)</h2>
+          <p class="muted">Um bom caso de teste tem 4 peças:</p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>✅ Pré-condição</h3>
+              <p class="muted">O que precisa existir antes? Ex.: usuário criado, produto cadastrado, token válido.</p>
+            </div>
+            <div class="mini">
+              <h3>✅ Passos claros</h3>
+              <p class="muted">Ações sem interpretação. Ex.: “POST /login com senha errada”.</p>
+            </div>
+            <div class="mini">
+              <h3>✅ Dados definidos</h3>
+              <p class="muted">Quais valores usar? Ex.: preço = 0, desconto = 150, nome = “ab”.</p>
+            </div>
+            <div class="mini">
+              <h3>✅ Resultado observável</h3>
+              <p class="muted">Algo verificável. Ex.: status 401, mensagem “erro”, campo “access”.</p>
+            </div>
+          </div>
+
+          <details>
+            <summary>Caixa de ferramentas (entradas que quebram códigos)</summary>
+            <ul>
+              <li><b>Inválidas:</b> vazio, nulo, texto em vez de número</li>
+              <li><b>Fora do limite:</b> -1, 0, 101, número gigante</li>
+              <li><b>Tipo errado:</b> string onde era float, lista onde era dict</li>
+              <li><b>Campos faltando:</b> não enviar “senha”, não enviar “nome”</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="card" id="pratica">
+          <h2>9) Laboratório progressivo (do “fácil” ao “real”)</h2>
+          <p class="muted">
+            Aqui você vai praticar com uma progressão suave.
+            A intenção é facilitar no início e depois ir “encorpando” com validações e cenários.
+          </p>
+
+          <h3>Nível 1 — Função simples (sem pegadinha)</h3>
+          <pre><code>def dobro(n):
+    return n * 2</code></pre>
+          <pre><code>def test_dobro_de_3_e_6():
+    assert dobro(3) == 6
+
+def test_dobro_de_0_e_0():
+    assert dobro(0) == 0</code></pre>
+
+          <h3>Nível 2 — Função com limite (erro controlado)</h3>
+          <pre><code>def dividir(a, b):
+    if b == 0:
+        raise ValueError("divisão por zero")
+    return a / b</code></pre>
+          <pre><code>import pytest
+
+def test_dividir_10_por_2_da_5():
+    assert dividir(10, 2) == 5
+
+def test_dividir_por_0_dispara_erro():
+    with pytest.raises(ValueError):
+        dividir(10, 0)</code></pre>
+
+          <h3>Nível 3 — Validação de texto (strip + tamanho)</h3>
+          <pre><code>def validar_nome(nome):
+    nome = nome.strip()
+    if len(nome) &lt; 3:
+        raise ValueError("nome muito curto")
+    return nome</code></pre>
+
+          <pre><code>import pytest
+
+def test_validar_nome_remove_espacos():
+    assert validar_nome("   Ana  ") == "Ana"
+
+def test_validar_nome_curto_da_erro():
+    with pytest.raises(ValueError):
+        validar_nome("  ab ")</code></pre>
+
+          <h3>Nível 4 — “Estilo Django”: testar Serializer (mundo real)</h3>
+          <p class="muted">
+            Exemplo inspirado em um cenário típico: validar campos de produto (nome, marca, preço, descrição).
+          </p>
+
+          <details>
+            <summary>Ver exemplo completo de testes de serializer (Django)</summary>
+            <pre><code>from django.test import TestCase
+from produtos.serializers import ProdutoSerializer
+
+class ProdutoTesteUnitario(TestCase):
+
+    def test_nome_marca_strip(self):
+        dados = {"nome": "   Pendrive ", "marca": " Xiaomi ", "preco": 50.0}
+        serializer = ProdutoSerializer(data=dados)
+
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        self.assertEqual(serializer.validated_data["nome"], "Pendrive")
+        self.assertEqual(serializer.validated_data["marca"], "Xiaomi")
+
+    def test_preco_menor_igual_zero_rejeita(self):
+        for preco in [0, -10]:
+            dados = {"nome":"Pendrive","marca":"Xiaomi","preco":preco}
+            serializer = ProdutoSerializer(data=dados)
+            self.assertFalse(serializer.is_valid())
+            self.assertIn("preco", serializer.errors)</code></pre>
+          </details>
+
+          <h3>Nível 5 — Funcional (API/Rotas) com cliente de teste</h3>
+          <pre><code># ideias de cenários:
+# - cadastrar e depois logar (tokens)
+# - sem login: GET ok / POST bloqueado
+# - com login: POST cria produto (201)</code></pre>
+
+          <div class="callout good">
+            <div class="icon">🏁</div>
+            <div class="txt">
+              <b>Meta final:</b> você consegue escrever casos de teste com AAA, escolher asserts bons e
+              montar uma mini suíte (unitário + funcional).
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="checklists">
+          <h2>10) Checklists (o que testar sempre)</h2>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Checklist de entradas</h3>
+              <ul>
+                <li>Vazio / None</li>
+                <li>Espaços extras (strip)</li>
+                <li>Tamanho mínimo/máximo</li>
+                <li>Tipo errado (texto vs número)</li>
+                <li>Fora do limite (0, -1, 101…)</li>
+              </ul>
+            </div>
+            <div class="mini">
+              <h3>Checklist de API/HTTP</h3>
+              <ul>
+                <li>Status code correto (200, 201, 400, 401, 403…)</li>
+                <li>Campos obrigatórios no JSON (<span class="kbd">assertIn</span>)</li>
+                <li>Campos sensíveis não retornam (senha!)</li>
+                <li>Mensagens claras de erro</li>
+              </ul>
+            </div>
+          </div>
+
+          <details>
+            <summary>Checklist de “manutenção” (pra não sofrer no futuro)</summary>
+            <ul>
+              <li><b>1 comportamento por teste</b> (se falhar, você sabe o motivo)</li>
+              <li>Nomes explicativos</li>
+              <li>Dados mínimos necessários (não encher linguiça)</li>
+              <li>Evitar dependência externa desnecessária</li>
+            </ul>
+          </details>
+        </section>
+
+        
+        <section class="card" id="rodar-django">
+          <h2>9.5) Como rodar testes no Django (passo a passo)</h2>
+          <p class="muted">Aqui é o “como eu executo na prática” — do zero ao rodando.</p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>1) Onde ficam os testes?</h3>
+              <p class="muted">Django procura automaticamente por arquivos e classes de teste em apps instalados.</p>
+              <div class="tagrow">
+                <span class="tag good">test_*.py</span>
+                <span class="tag good">tests.py</span>
+                <span class="tag warn">classes TestCase</span>
+              </div>
+            </div>
+
+            <div class="mini">
+              <h3>2) Comando “oficial”</h3>
+              <pre><code># na raiz do projeto (onde está manage.py)
+python manage.py test
+
+# rodar um app específico
+python manage.py test produtos
+
+# rodar uma classe específica
+python manage.py test produtos.tests.test_produto.ProdutoTesteUnitario
+
+# rodar um método específico
+python manage.py test produtos.tests.test_produto.ProdutoTesteUnitario.test_nome_marca_strip</code></pre>
+            </div>
+          </div>
+
+          <div class="callout good">
+            <div class="icon">🧪</div>
+            <div class="txt">
+              <b>Dica de prova:</b> Django cria um <b>banco de testes</b> (se você usa DB). Ele isola os dados e apaga ao final.
+            </div>
+          </div>
+
+          <details>
+            <summary>Erros comuns (e como não cair neles)</summary>
+            <ul>
+              <li><b>“No module named …”</b> → app não está no <span class="kbd">INSTALLED_APPS</span> ou caminho errado no comando.</li>
+              <li><b>Teste não roda</b> → nome do arquivo não bate (use <span class="kbd">test_*.py</span>) ou classe não herda <span class="kbd">TestCase</span>.</li>
+              <li><b>Dependência externa</b> → em testes, evite internet/serviços reais; prefira mocks.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="card" id="organizacao">
+          <h2>9.6) Organização de pastas (padrão limpo)</h2>
+          <p class="muted">Você pode começar simples e crescer sem bagunça. Dois padrões comuns:</p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Padrão A — arquivo único</h3>
+              <pre><code>produtos/
+  __init__.py
+  models.py
+  serializers.py
+  views.py
+  tests.py</code></pre>
+              <p class="muted">Bom pra projetos pequenos e matéria inicial.</p>
+            </div>
+
+            <div class="mini">
+              <h3>Padrão B — pasta tests/ (recomendado)</h3>
+              <pre><code>produtos/
+  tests/
+    __init__.py
+    test_serializers.py
+    test_views.py
+    test_models.py</code></pre>
+              <p class="muted">Fica organizado quando o projeto cresce.</p>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="icon">🧱</div>
+            <div class="txt">
+              <b>Regra prática:</b> se você começou com <span class="kbd">tests.py</span> e ficou grande, migre pro padrão B.
+              Migração tranquila e sem drama.
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="quizzes">
+          <h2>9.7) Quizzes por capítulo (auto-teste)</h2>
+          <p class="muted">Responda primeiro <b>sem olhar</b>. Depois clique em “Mostrar resposta”.</p>
+
+          <div class="mini">
+            <h3>Quiz 1 — Conceitos</h3>
+            <ol>
+              <li>Qual a diferença entre <b>teste</b> e <b>debug</b>?</li>
+              <li>Por que “funciona no meu PC” não garante qualidade?</li>
+              <li>O que significa “reduzir risco” com testes?</li>
+            </ol>
+            <button class="quizbtn" data-target="a1">Mostrar resposta</button>
+            <div class="quizans" id="a1" hidden>
+              <ul>
+                <li>Teste detecta problema (ou confirma comportamento). Debug encontra a causa e corrige.</li>
+                <li>Porque testou só 1 ambiente/1 cenário; o usuário tem mil variações.</li>
+                <li>Menos chance de bug escapar + mais confiança ao mudar código.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Quiz 2 — Pirâmide</h3>
+            <ol>
+              <li>Qual camada deve ser a maior (mais testes)?</li>
+              <li>Qual camada costuma ser mais lenta e frágil?</li>
+              <li>Dê 2 exemplos de teste de integração.</li>
+            </ol>
+            <button class="quizbtn" data-target="a2">Mostrar resposta</button>
+            <div class="quizans" id="a2" hidden>
+              <ul>
+                <li>Unitários.</li>
+                <li>Sistema/E2E.</li>
+                <li>API+DB; serializer+model; autenticação+permissões reais.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Quiz 3 — AAA e Asserts</h3>
+            <ol>
+              <li>O que significa Arrange / Act / Assert?</li>
+              <li>Qual assert você usa para verificar “está dentro”?</li>
+              <li>Como testar que um erro era esperado?</li>
+            </ol>
+            <button class="quizbtn" data-target="a3">Mostrar resposta</button>
+            <div class="quizans" id="a3" hidden>
+              <ul>
+                <li>Arrange: prepara cenário. Act: executa. Assert: confere o esperado.</li>
+                <li><span class="kbd">assertIn</span> (ou equivalente no pytest).</li>
+                <li><span class="kbd">assertRaises</span> (unittest) ou <span class="kbd">pytest.raises</span>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Quiz 4 — Django (funcional)</h3>
+            <ol>
+              <li>O que é <span class="kbd">self.client</span> em testes do Django?</li>
+              <li>O que significa status <span class="kbd">302</span> num teste?</li>
+              <li>Qual comando roda todos os testes?</li>
+            </ol>
+            <button class="quizbtn" data-target="a4">Mostrar resposta</button>
+            <div class="quizans" id="a4" hidden>
+              <ul>
+                <li>Cliente de teste para simular requisições HTTP sem navegador real.</li>
+                <li>Redirect (ex.: acesso sem login redireciona para login).</li>
+                <li><span class="kbd">python manage.py test</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout good" style="margin-top:14px">
+            <div class="icon">🎯</div>
+            <div class="txt">
+              <b>Meta de estudo:</b> se você acertar 80% sem colar, você já está “muito bem” pra prova + prática.
+            </div>
+          </div>
+        </section>
+
+<section class="card" id="glossario">
+          <h2>11) Glossário (termos rápidos)</h2>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Bug</h3>
+              <p class="muted">Erro/defeito no comportamento do software.</p>
+              <h3>Teste</h3>
+              <p class="muted">Processo para identificar que o erro existe ou que o comportamento está correto.</p>
+              <h3>Debug</h3>
+              <p class="muted">Investigação para descobrir a causa do erro no código.</p>
+            </div>
+            <div class="mini">
+              <h3>Unitário</h3>
+              <p class="muted">Testa função/método isolado, rápido.</p>
+              <h3>Funcional</h3>
+              <p class="muted">Testa funcionalidades com visão do usuário (rotas, permissões, respostas).</p>
+              <h3>Integração / E2E</h3>
+              <p class="muted">Componentes juntos / fluxo completo do sistema.</p>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <p class="muted">
+            Fim do manual — mas na prática, isso é o começo. 😉
+            Volte e incremente sua suíte sempre que corrigir bugs ou adicionar features.
+          </p>
+
+          <p><a href="#topo" style="color:var(--accent2);text-decoration:none;font-weight:800">⬆️ Voltar ao topo</a></p>
+        
+        <section class="card" id="simulado">
+          <h2>12) Simulado de prova (completo) — direto no manual</h2>
+          <p class="muted">Faça sem olhar. Depois clique para ver os gabaritos. (Versão interativa; também existe PDF/HTML separados.)</p>
+
+          <div class="mini">
+            <h3>Parte A — Múltipla escolha (10)</h3>
+            <ol>
+              <li>Qual descreve melhor um teste unitário?
+                <ul>
+                  <li>A) Fluxo completo no navegador</li>
+                  <li>B) Função/método isolado</li>
+                  <li>C) Só interface</li>
+                  <li>D) Só performance</li>
+                </ul>
+              </li>
+              <li>No topo (E2E), geralmente é:
+                <ul><li>A) mais rápido</li><li>B) mais barato</li><li>C) mais lento e frágil</li><li>D) o mais numeroso</li></ul>
+              </li>
+              <li>AAA significa:
+                <ul><li>A) API/App/Assert</li><li>B) Arrange/Act/Assert</li><li>C) Assert/Arrange/Act</li><li>D) Action/Async/Assert</li></ul>
+              </li>
+              <li>Para garantir “está dentro”:
+                <ul><li>A) assertEqual</li><li>B) assertIn</li><li>C) assertTrue</li><li>D) assertRaises</li></ul>
+              </li>
+              <li>Um bom teste deve:
+                <ul><li>A) testar 10 coisas ao mesmo tempo</li><li>B) ter nome confuso</li><li>C) ter resultado observável</li><li>D) depender sempre da internet</li></ul>
+              </li>
+              <li>Em Django, <span class="kbd">self.client</span> serve para:
+                <ul><li>A) abrir Chrome</li><li>B) simular HTTP sem navegador real</li><li>C) compilar</li><li>D) atualizar produção</li></ul>
+              </li>
+              <li>Status <span class="kbd">302</span> indica:
+                <ul><li>A) OK</li><li>B) Created</li><li>C) Redirect</li><li>D) Forbidden</li></ul>
+              </li>
+              <li>Erro esperado usa:
+                <ul><li>A) assertIn</li><li>B) assertRaises / pytest.raises</li><li>C) assertGreater</li><li>D) assertIsNone</li></ul>
+              </li>
+              <li>Qual camada costuma ter MAIS testes?
+                <ul><li>A) E2E</li><li>B) Integração</li><li>C) Unitário</li><li>D) Manual</li></ul>
+              </li>
+              <li>Teste funcional foca em:
+                <ul><li>A) detalhes internos</li><li>B) comportamento externo do sistema</li><li>C) só CPU</li><li>D) design</li></ul>
+              </li>
+            </ol>
+
+            <button class="quizbtn" data-target="simA">Mostrar gabarito (Parte A)</button>
+            <div class="quizans" id="simA" hidden>
+              <p><b>Gabarito:</b> 1-B, 2-C, 3-B, 4-B, 5-C, 6-B, 7-C, 8-B, 9-C, 10-B</p>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Parte B — Verdadeiro/Falso (6)</h3>
+            <ol>
+              <li>( ) Teste e debug são a mesma coisa.</li>
+              <li>( ) “Funciona no meu PC” é garantia de qualidade.</li>
+              <li>( ) Testes E2E tendem a ser mais lentos que unitários.</li>
+              <li>( ) Arrange é preparar o cenário do teste.</li>
+              <li>( ) Assert compara esperado vs obtido.</li>
+              <li>( ) Um teste bom tem resultado verificável.</li>
+            </ol>
+            <button class="quizbtn" data-target="simB">Mostrar gabarito (Parte B)</button>
+            <div class="quizans" id="simB" hidden>
+              <p><b>Gabarito:</b> F, F, V, V, V, V</p>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Parte C — Prática (2 desafios)</h3>
+            <h4 style="margin:10px 0 6px">Desafio 1 (unitário)</h4>
+            <pre><code>def dividir(a, b):
+    if b == 0:
+        raise ValueError("divisão por zero")
+    return a / b</code></pre>
+            <p class="muted">Crie testes: caso normal (10/2=5) e caso de erro (b=0).</p>
+
+            <h4 style="margin:10px 0 6px">Desafio 2 (caso de teste textual)</h4>
+            <p class="muted">“Login com senha errada”: pré-condição, passos e resultado esperado.</p>
+
+            <button class="quizbtn" data-target="simC">Mostrar respostas (Parte C)</button>
+            <div class="quizans" id="simC" hidden>
+              <pre><code>import pytest
+
+def test_dividir_10_por_2_da_5():
+    assert dividir(10, 2) == 5
+
+def test_dividir_por_0_dispara_erro():
+    with pytest.raises(ValueError):
+        dividir(10, 0)</code></pre>
+              <ul>
+                <li><b>Pré-condição:</b> usuário existe.</li>
+                <li><b>Passos:</b> POST /login com senha errada.</li>
+                <li><b>Esperado:</b> status 401 e mensagem clara.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="mini-projeto">
+          <h2>13) Mini Projeto (Loja Escolar) — treino “vida real”</h2>
+          <p class="muted">
+            Um mini sistema com <b>Produto</b>, <b>Cupom</b>, <b>Carrinho</b> e <b>Frete</b> para você treinar testes com pytest.
+            A ideia é praticar o que cai em prova + o que você usaria no trabalho.
+          </p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Como rodar</h3>
+              <pre><code># 1) criar venv
+python -m venv .venv
+
+# 2) ativar (Windows)
+.venv\Scripts\activate
+
+# 3) instalar deps
+pip install -r requirements.txt
+
+# 4) rodar
+pytest -q</code></pre>
+            </div>
+            <div class="mini">
+              <h3>O que você treina aqui</h3>
+              <ul>
+                <li>Testes unitários de regras (preço, desconto, cep)</li>
+                <li>Testes do carrinho (total, cupom, frete)</li>
+                <li>Leitura de falhas: entender o assert e corrigir com segurança</li>
+              </ul>
+            </div>
+          </div>
+
+          <details>
+            <summary>Estrutura do projeto (mental model)</summary>
+            <pre><code>mini_projeto_testes_loja_escolar/
+  src/loja_escolar/
+    core.py
+    cupons.py
+    carrinho.py
+    services.py     # modo hardcore
+    fakes.py        # modo hardcore
+  tests/
+    test_core.py
+    test_carrinho.py
+    test_hardcore.py
+    conftest.py</code></pre>
+          </details>
+        </section>
+
+        <section class="card" id="hardcore">
+          <h2>14) Modo Hardcore da matéria (pra ficar forte de verdade)</h2>
+          <p class="muted">
+            Aqui é onde você sai do “testezinho” e entra no padrão que empresa usa:
+            <b>parametrização</b>, <b>mocks</b>, e um pouco de “integração sem banco” usando <b>service + repositório fake</b>.
+          </p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>1) Parametrização (pytest)</h3>
+              <pre><code>import pytest
+
+@pytest.mark.parametrize("desconto", [-1, 101])
+def test_desconto_invalido(desconto):
+    with pytest.raises(ValueError):
+        preco_com_desconto(100, desconto)</code></pre>
+              <p class="muted">Você cobre vários cenários sem copiar e colar 10 testes iguais.</p>
+            </div>
+
+            <div class="mini">
+              <h3>2) Mock (testar interação)</h3>
+              <pre><code>from unittest.mock import Mock
+
+repo = Mock()
+repo.get_por_sku.return_value = Produto("P01","Caderno", 10.0)
+
+# chama serviço...
+repo.get_por_sku.assert_called_once_with("P01")</code></pre>
+              <p class="muted">Útil quando você quer garantir que o sistema chamou “a coisa certa”.</p>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>3) Service + Repo fake (integração sem DB real)</h3>
+            <pre><code># ideia:
+# Controller/View chama CheckoutService
+# CheckoutService usa repos (interfaces)
+# Em teste: você usa FakeRepo (dados em memória)
+
+svc = CheckoutService(produto_repo=fake_prod, cupom_repo=fake_cup)
+resumo = svc.simular_compra(cep, [("P01",2)], "DESC10", hoje)</code></pre>
+            <p class="muted">Esse padrão é o “meio-termo” perfeito: mais real que unitário puro, menos pesado que DB + rede.</p>
+          </div>
+
+          <div class="callout good" style="margin-top:12px">
+            <div class="icon">🦾</div>
+            <div class="txt">
+              <b>Treino recomendado:</b> pegue um bug que você mesmo inventar (ex.: cupom expira),
+              escreva o teste que falha, depois corrija. Isso te deixa MUITO acima da média.
+            </div>
+          </div>
+        </section>
+
+
+
+        <section class="card" id="modo-prova">
+          <h2>15) Modo Prova (cronômetro + pontuação offline) ⏱️🎯</h2>
+          <p class="muted">
+            Aqui você faz um simulado com <b>tempo</b> e ganha <b>nota</b> automaticamente. Tudo roda local no HTML (sem internet).
+          </p>
+
+          <div class="two">
+            <div class="mini">
+              <h3>Cronômetro</h3>
+              <div class="tagrow" style="margin:10px 0 8px">
+                <span class="tag good">tempo sugerido: 45 min</span>
+                <span class="tag warn">sem colar 👀</span>
+              </div>
+
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+                <button class="quizbtn" id="startTimer">Iniciar</button>
+                <button class="quizbtn" id="pauseTimer">Pausar</button>
+                <button class="quizbtn" id="resetTimer">Zerar</button>
+                <div class="tag" style="margin-left:auto">
+                  ⏱️ <b id="timerDisplay">45:00</b>
+                </div>
+              </div>
+
+              <details style="margin-top:10px">
+                <summary>Como usar</summary>
+                <ol>
+                  <li>Clique <b>Iniciar</b>.</li>
+                  <li>Responda as questões do simulado abaixo (Parte A + Django).</li>
+                  <li>Clique <b>Calcular nota</b>.</li>
+                </ol>
+              </details>
+            </div>
+
+            <div class="mini">
+              <h3>Nota automática</h3>
+              <p class="muted">Marque as alternativas e depois calcule. Você recebe acertos, percentual e “nível”.</p>
+              <button class="quizbtn" id="calcScore">Calcular nota</button>
+              <div class="quizans" id="scoreBox" hidden>
+                <p><b>Resultado:</b> <span id="scoreText"></span></p>
+                <p class="muted" id="scoreBadge"></p>
+              </div>
+            </div>
+          </div>
+
+              <details style="margin-top:10px">
+                <summary><b>Correção inteligente</b> (o que revisar quando errar)</summary>
+                <p class="muted">
+                  Depois de calcular a nota, este painel mostra quais questões você errou e aponta o capítulo certo pra revisar.
+                </p>
+                <div class="quizans" id="remedBox" hidden>
+                  <div id="remedList"></div>
+                  <div class="callout good" style="margin-top:12px">
+                    <div class="icon">📌</div>
+                    <div class="txt"><b>Regra de ouro:</b> errou → revisa o capítulo indicado → refaz amanhã. Isso fixa.</div>
+                  </div>
+                </div>
+              </details>
+
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Prova Rápida (10 questões — múltipla escolha)</h3>
+            <p class="muted">Essas 10 são do simulado clássico (Parte A). Marque uma opção por questão.</p>
+
+            <form id="provaRapida">
+              <ol class="prova">
+                <li>
+                  <div class="q">Teste unitário é:</div>
+                  <label><input type="radio" name="q1" value="A"> A) Fluxo completo no navegador</label><br/>
+                  <label><input type="radio" name="q1" value="B"> B) Função/método isolado</label><br/>
+                  <label><input type="radio" name="q1" value="C"> C) Só interface</label><br/>
+                  <label><input type="radio" name="q1" value="D"> D) Só performance</label>
+                </li>
+
+                <li>
+                  <div class="q">No topo (E2E), geralmente é:</div>
+                  <label><input type="radio" name="q2" value="A"> A) mais rápido</label><br/>
+                  <label><input type="radio" name="q2" value="B"> B) mais barato</label><br/>
+                  <label><input type="radio" name="q2" value="C"> C) mais lento e frágil</label><br/>
+                  <label><input type="radio" name="q2" value="D"> D) o mais numeroso</label>
+                </li>
+
+                <li>
+                  <div class="q">AAA significa:</div>
+                  <label><input type="radio" name="q3" value="A"> A) API/App/Assert</label><br/>
+                  <label><input type="radio" name="q3" value="B"> B) Arrange/Act/Assert</label><br/>
+                  <label><input type="radio" name="q3" value="C"> C) Assert/Arrange/Act</label><br/>
+                  <label><input type="radio" name="q3" value="D"> D) Action/Async/Assert</label>
+                </li>
+
+                <li>
+                  <div class="q">“Está dentro” usa:</div>
+                  <label><input type="radio" name="q4" value="A"> A) assertEqual</label><br/>
+                  <label><input type="radio" name="q4" value="B"> B) assertIn</label><br/>
+                  <label><input type="radio" name="q4" value="C"> C) assertTrue</label><br/>
+                  <label><input type="radio" name="q4" value="D"> D) assertRaises</label>
+                </li>
+
+                <li>
+                  <div class="q">Um bom teste deve:</div>
+                  <label><input type="radio" name="q5" value="A"> A) testar 10 coisas</label><br/>
+                  <label><input type="radio" name="q5" value="B"> B) nome confuso</label><br/>
+                  <label><input type="radio" name="q5" value="C"> C) resultado observável</label><br/>
+                  <label><input type="radio" name="q5" value="D"> D) depender da internet</label>
+                </li>
+
+                <li>
+                  <div class="q">Em Django, <span class="kbd">self.client</span> serve para:</div>
+                  <label><input type="radio" name="q6" value="A"> A) abrir Chrome</label><br/>
+                  <label><input type="radio" name="q6" value="B"> B) simular HTTP sem navegador real</label><br/>
+                  <label><input type="radio" name="q6" value="C"> C) compilar</label><br/>
+                  <label><input type="radio" name="q6" value="D"> D) atualizar produção</label>
+                </li>
+
+                <li>
+                  <div class="q">Status <span class="kbd">302</span> indica:</div>
+                  <label><input type="radio" name="q7" value="A"> A) OK</label><br/>
+                  <label><input type="radio" name="q7" value="B"> B) Created</label><br/>
+                  <label><input type="radio" name="q7" value="C"> C) Redirect</label><br/>
+                  <label><input type="radio" name="q7" value="D"> D) Forbidden</label>
+                </li>
+
+                <li>
+                  <div class="q">Erro esperado usa:</div>
+                  <label><input type="radio" name="q8" value="A"> A) assertIn</label><br/>
+                  <label><input type="radio" name="q8" value="B"> B) assertRaises / pytest.raises</label><br/>
+                  <label><input type="radio" name="q8" value="C"> C) assertGreater</label><br/>
+                  <label><input type="radio" name="q8" value="D"> D) assertIsNone</label>
+                </li>
+
+                <li>
+                  <div class="q">Qual camada costuma ter MAIS testes?</div>
+                  <label><input type="radio" name="q9" value="A"> A) E2E</label><br/>
+                  <label><input type="radio" name="q9" value="B"> B) Integração</label><br/>
+                  <label><input type="radio" name="q9" value="C"> C) Unitário</label><br/>
+                  <label><input type="radio" name="q9" value="D"> D) Manual</label>
+                </li>
+
+                <li>
+                  <div class="q">Teste funcional foca em:</div>
+                  <label><input type="radio" name="q10" value="A"> A) detalhes internos</label><br/>
+                  <label><input type="radio" name="q10" value="B"> B) comportamento externo do sistema</label><br/>
+                  <label><input type="radio" name="q10" value="C"> C) só CPU</label><br/>
+                  <label><input type="radio" name="q10" value="D"> D) design</label>
+                </li>
+              </ol>
+            </form>
+
+            <div class="callout warn" style="margin-top:12px">
+              <div class="icon">🧠</div>
+              <div class="txt"><b>Regra:</b> se você errar uma, anote “por que errei” em 1 frase. Isso te dá upgrade absurdo.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="simulado-django">
+          <h2>16) Simulado 2 — Django Tests (self.client, status, serializer) 🧩</h2>
+          <p class="muted">Agora é o simulado “da vida real” de Django: status codes, login, permissões, validação de serializer e erros.</p>
+
+          <div class="mini">
+            <h3>Parte A — Múltipla escolha (10)</h3>
+            <ol>
+              <li>Em um teste Django, o banco usado normalmente é:
+                <ul><li>A) produção</li><li>B) teste (isolado) criado temporariamente</li><li>C) nenhum banco</li><li>D) o banco do navegador</li></ul>
+              </li>
+              <li>Quando uma view exige login, uma requisição sem autenticação tende a retornar:
+                <ul><li>A) 200</li><li>B) 201</li><li>C) 302 (redirect)</li><li>D) 500</li></ul>
+              </li>
+              <li>Para simular login no teste Django, você pode usar:
+                <ul><li>A) self.client.force_login(user)</li><li>B) self.client.open_browser()</li><li>C) self.client.compile()</li><li>D) self.client.optimize()</li></ul>
+              </li>
+              <li>Status 201 costuma significar:
+                <ul><li>A) Forbidden</li><li>B) Created</li><li>C) Redirect</li><li>D) Not Found</li></ul>
+              </li>
+              <li>Se um serializer não é válido, você espera:
+                <ul><li>A) serializer.is_valid() == True</li><li>B) serializer.errors vazio</li><li>C) serializer.is_valid() == False</li><li>D) validated_data preenchido</li></ul>
+              </li>
+              <li>Quando você testa se um campo aparece nos erros do serializer, usa:
+                <ul><li>A) assertIn("preco", serializer.errors)</li><li>B) assertGreater("preco", serializer.errors)</li><li>C) assertRaises(serializer.errors)</li><li>D) assertIsNone(serializer.errors)</li></ul>
+              </li>
+              <li>Para checar JSON (em geral), é comum conferir:
+                <ul><li>A) que tem campos obrigatórios</li><li>B) que a senha voltou no response</li><li>C) que não existe status code</li><li>D) que sempre dá 200</li></ul>
+              </li>
+              <li>Um teste funcional deve focar em:
+                <ul><li>A) detalhes internos de cada função</li><li>B) comportamento externo (request/response)</li><li>C) somente performance</li><li>D) somente UI manual</li></ul>
+              </li>
+              <li>Se você está testando permissões, o que vale mais:
+                <ul><li>A) confiar na intuição</li><li>B) escrever testes para usuário logado e não-logado</li><li>C) testar só happy path</li><li>D) ignorar 401/403</li></ul>
+              </li>
+              <li>Para rodar apenas testes de um app:
+                <ul><li>A) python manage.py runserver</li><li>B) python manage.py test appname</li><li>C) python manage.py migrate</li><li>D) python manage.py shell</li></ul>
+              </li>
+            </ol>
+            <button class="quizbtn" data-target="djA">Mostrar gabarito (Django A)</button>
+            <div class="quizans" id="djA" hidden>
+              <p><b>Gabarito:</b> 1-B, 2-C, 3-A, 4-B, 5-C, 6-A, 7-A, 8-B, 9-B, 10-B</p>
+            </div>
+          </div>
+
+          <div class="mini" style="margin-top:12px">
+            <h3>Parte B — Prática (2 desafios)</h3>
+            <h4 style="margin:10px 0 6px">Desafio 1 — Serializer</h4>
+            <p class="muted">Escreva um teste que garante que <span class="kbd">preco</span> igual a 0 é inválido e aparece em <span class="kbd">serializer.errors</span>.</p>
+            <h4 style="margin:10px 0 6px">Desafio 2 — View com login</h4>
+            <p class="muted">Escreva um teste que acessa <span class="kbd">/produtos/</span> sem login e garante <span class="kbd">302</span>. Depois loga e garante <span class="kbd">200</span>.</p>
+
+            <button class="quizbtn" data-target="djB">Mostrar respostas (Django B)</button>
+            <div class="quizans" id="djB" hidden>
+              <pre><code># Desafio 1 (exemplo)
+serializer = ProdutoSerializer(data={"nome":"X","marca":"Y","preco":0})
+self.assertFalse(serializer.is_valid())
+self.assertIn("preco", serializer.errors)
+
+# Desafio 2 (exemplo)
+resp = self.client.get("/produtos/")
+self.assertEqual(resp.status_code, 302)
+
+self.client.force_login(self.user)
+resp2 = self.client.get("/produtos/")
+self.assertEqual(resp2.status_code, 200)</code></pre>
+            </div>
+          </div>
+
+          <div class="callout good" style="margin-top:12px">
+            <div class="icon">🏁</div>
+            <div class="txt"><b>Depois do simulado:</b> pegue 1 questão errada e transforme em teste real no seu projeto. Isso é “meta”.</div>
+          </div>
+        </section>
+
+
+</section>
+
+        <footer>
+          Feito para estudo pessoal - fdcneto.dev • HTML offline • Imprima se quiser (Ctrl+P)
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // UX: highlight current TOC link
+    const links = [...document.querySelectorAll('.toc a')];
+    const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+    const obs = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(!e.isIntersecting) return;
+        const id = '#' + e.target.id;
+        links.forEach(a=>{
+          a.style.borderColor = 'transparent';
+          a.style.background = 'rgba(15,23,48,.35)';
+          if(a.getAttribute('href') === id){
+            a.style.borderColor = 'rgba(0,212,255,.35)';
+            a.style.background = 'rgba(0,212,255,.16)';
+          }
+        });
+      });
+    }, {rootMargin: "-40% 0px -55% 0px", threshold: 0.01});
+
+    sections.forEach(s => obs.observe(s));
+  </script>
+
+  <script>
+    // Quiz reveal buttons
+    document.querySelectorAll('.quizbtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.getAttribute('data-target');
+        const box = document.getElementById(id);
+        if(!box) return;
+        const hidden = box.hasAttribute('hidden');
+        if(hidden){
+          box.removeAttribute('hidden');
+          btn.textContent = "Ocultar resposta";
+        }else{
+          box.setAttribute('hidden','');
+          btn.textContent = "Mostrar resposta";
+        }
+      });
+    });
+  </script>
+
+
+  <script>
+    // ------------------------------
+    // ✅ Toggle de Fonte (v10) - persiste no navegador
+    // ------------------------------
+    (function(){
+      const cls = ["font-normal","font-grande","font-gigante"];
+      const storageKey = "manual_testes_font_mode";
+
+      function apply(mode){
+        document.body.classList.remove(...cls);
+        document.body.classList.add(mode);
+        try{ localStorage.setItem(storageKey, mode); }catch(e){}
+      }
+
+      function init(){
+        let saved = "font-normal";
+        try{
+          const v = localStorage.getItem(storageKey);
+          if(v && cls.includes(v)) saved = v;
+        }catch(e){}
+        apply(saved);
+
+        const btnN = document.getElementById("fontNormal");
+        const btnG = document.getElementById("fontGrande");
+        const btnX = document.getElementById("fontGigante");
+
+        if(btnN) btnN.addEventListener("click", ()=>apply("font-normal"));
+        if(btnG) btnG.addEventListener("click", ()=>apply("font-grande"));
+        if(btnX) btnX.addEventListener("click", ()=>apply("font-gigante"));
+
+        document.addEventListener("keydown", (ev)=>{
+          if(!ev.altKey) return;
+          if(ev.key === "1") apply("font-normal");
+          if(ev.key === "2") apply("font-grande");
+          if(ev.key === "3") apply("font-gigante");
+        });
+      }
+
+      if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+
+</body>
+</html>
